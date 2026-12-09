@@ -81,6 +81,7 @@ steps:
       - refs/tags/v5.12.0-jira912-test-*
       - refs/tags/v10.3.27-jira-test-*
       - refs/tags/v11.3.14-jira-test-*
+      - refs/tags/v10.3.27-rehearsal-rds-ca-*
 
 - name: publish-jdbc-test-tag
   image: plugins/docker
@@ -117,6 +118,24 @@ steps:
     ref:
       include:
       - refs/tags/v10.3.27-jira-test-*
+
+- name: publish-jira10-rehearsal-rds-ca-tag
+  image: plugins/docker
+  settings:
+    registry: quay.io
+    repo: quay.io/ukhomeofficedigital/jira-service-desk
+    dockerfile: Dockerfile.jira10-rehearsal-rds-ca
+    tags: ${DRONE_TAG}
+  environment:
+    DOCKER_USERNAME: ukhomeofficedigital+jsd
+    DOCKER_PASSWORD:
+      from_secret: DOCKER_PASSWORD
+  when:
+    event:
+    - tag
+    ref:
+      include:
+      - refs/tags/v10.3.27-rehearsal-rds-ca-*
 
 - name: publish-jira-11-upgrade-test-tag
   image: plugins/docker

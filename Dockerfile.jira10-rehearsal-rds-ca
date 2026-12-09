@@ -1,0 +1,14 @@
+FROM quay.io/ukhomeofficedigital/jira-service-desk@sha256:a35e7cc0b2bc9fa5be93d212b14ca4cc28aca10e6faab3fb4d70879ebcf4dd84
+
+USER root
+
+RUN set -eu; \
+    mkdir -p /tmp/rds-ca; \
+    awk '/-----BEGIN CERTIFICATE-----/ { count++; file = sprintf("/tmp/rds-ca/cert-%02d.pem", count) } file { print > file } /-----END CERTIFICATE-----/ { close(file); file = "" } END { if (count != 3) exit 1 }' /usr/local/share/ca-certificates/eu-west-2-bundle.crt; \
+    for certificate in /tmp/rds-ca/*.pem; do \
+      keytool -importcert -noprompt -cacerts -storepass changeit \
+        -alias "rehearsal-rds-$(basename "$certificate" .pem)" -file "$certificate"; \
+    done; \
+    rm -rf /tmp/rds-ca
+
+USER jira
