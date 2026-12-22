@@ -13,7 +13,7 @@ steps:
   commands:
   # wait for docker service to be up before running docker build
   - n=0; while [ "$n" -lt 60 ] && [ ! $(docker stats --no-stream) ]; do n=$(( n + 1 )); sleep 1; done
-  - if [ "$${DRONE_BRANCH}" = "mysql8-test" ]; then docker build -f test/Dockerfile.jdbc8 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; elif [ "$${DRONE_BRANCH}" = "jira-upgrade-test" ]; then docker build -f test/Dockerfile.jira912 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; elif [ "$${DRONE_BRANCH}" = "jira-11-upgrade-test" ]; then docker build -f test/Dockerfile.jira113 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; else docker build -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; fi
+  - if [ "$${DRONE_BRANCH}" = "mysql8-test" ]; then docker build -f test/Dockerfile.jdbc8 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; elif [ "$${DRONE_BRANCH}" = "jira-upgrade-test" ]; then docker build -f test/Dockerfile.jira912 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; elif [ "$${DRONE_BRANCH}" = "jira-11-upgrade-test" ] || [ "$${DRONE_BRANCH}" = "jira-11.3.15-rehearsal" ]; then docker build -f test/Dockerfile.jira113 -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; else docker build -t quay.io/ukhomeofficedigital/jira-service-desk:$${DRONE_COMMIT_SHA} .; fi
   when:
     event: push
 
@@ -38,6 +38,7 @@ steps:
       - mysql8-test
       - jira-upgrade-test
       - jira-11-upgrade-test
+      - jira-11.3.15-rehearsal
 
 - name: scan-diagnostic-test-image
   pull: always
@@ -61,6 +62,7 @@ steps:
       - mysql8-test
       - jira-upgrade-test
       - jira-11-upgrade-test
+      - jira-11.3.15-rehearsal
 
 - name: publish-tag
   image: plugins/docker
